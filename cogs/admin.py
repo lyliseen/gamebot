@@ -240,11 +240,85 @@ class AdminCog(commands.Cog):
                   "`/admin-roles` - Manage admin roles\n"
                   "`/host-roles` - Manage host roles\n"
                   "`/game-status` - Check game status\n"
-                  "`/force-end` - End current game",
+                  "`/force-end` - End current game\n"
+                  "`/add-questions` - Add new questions",
             inline=False
         )
         
         await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="add-questions", description="Add a new question to the game")
+    @app_commands.describe(
+        question="The question that innocent players will see",
+        hint="The hint that the chameleon will see"
+    )
+    async def add_questions(self, interaction: discord.Interaction, question: str, hint: str):
+        """Add a new question to the game"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        if not self.is_admin_or_manage_guild(interaction):
+            await interaction.response.send_message(
+                "❌ You need Manage Server permission or admin role to use this command.", 
+                ephemeral=True
+            )
+            return
+        
+        try:
+            # Load current questions
+            import json
+            import os
+            
+            questions_file = "game_data/questions.json"
+            
+            # Ensure game_data directory exists
+            os.makedirs("game_data", exist_ok=True)
+            
+            # Load existing questions
+            try:
+                with open(questions_file, 'r') as f:
+                    questions = json.load(f)
+            except FileNotFoundError:
+                questions = []
+            except json.JSONDecodeError:
+                questions = []
+            
+            # Add new question
+            new_question = {
+                "question": question,
+                "hint": hint
+            }
+            questions.append(new_question)
+            
+            # Save back to file
+            with open(questions_file, 'w') as f:
+                json.dump(questions, f, indent=2)
+            
+            # Reload questions in the game cog
+            game_cog = self.bot.get_cog('GameCog')
+            if game_cog:
+                game_cog.questions = game_cog.load_questions()
+            
+            embed = discord.Embed(
+                title="✅ Question Added",
+                description=f"**Question:** {question}\n**Hint:** {hint}",
+                color=0x00ff00
+            )
+            embed.add_field(
+                name="Total Questions",
+                value=f"{len(questions)} questions now available",
+                inline=False
+            )
+            
+            await interaction.response.send_message(embed=embed)
+            
+        except Exception as e:
+            logger.error(f"Error adding question: {e}")
+            await interaction.response.send_message(
+                f"❌ Error adding question: {e}", 
+                ephemeral=True
+            )
 
 async def setup(bot):
     await bot.add_cog(AdminCog(bot))

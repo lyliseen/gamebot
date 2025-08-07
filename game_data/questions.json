@@ -118,5 +118,53 @@
   {
     "question": "Name a type of candy",
     "hint": "sweet treat"
+  },
+  {
+    "question": "Name a place you would study in",
+    "hint": "place"
+  },
+  {
+    "question": "Name a place you would watch a movie in",
+    "hint": "movie"
+  },
+  {
+    "question": "What would you add to a caesar salad",
+    "hint": "topping"
+  },
+  {
+    "question": "What do you wear on a sunny day?",
+    "hint": "accessory"
+  },
+  {
+    "question": "What's a popular hot drink people have in the morning?",
+    "hint": "drink"
+  },
+  {
+    "question": "What's your favorite way to get around a city?",
+    "hint": "transportation"
+  },
+  {
+    "question": "What's a popular pet you might own?",
+    "hint": "animal"
+  },
+  {
+    "question": "What's a common way to spend a weekend?",
+    "hint": "activity"
+  },
+  {
+    "question": "Which snack do you usually grab?",
+    "hint": "food"
+  },
+  {
+    "question": "Which social media app do you open first?",
+    "hint": "app"
+  },
+  {
+    "question": "What's your most disliked school subject?",
+    "hint": "favorite school subject"
+  },
+  {
+    "question": "What animal would you want to be reincarnated as?",
+    "hint": "animal"
   }
 ]

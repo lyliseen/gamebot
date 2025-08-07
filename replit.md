@@ -6,6 +6,13 @@ This is a Discord bot that implements "The Chameleon" party game where players t
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes
+
+## Question Database Expansion (August 7, 2025)
+- Added 12 new questions to the game database covering study locations, movie venues, food topics, accessories, drinks, transportation, pets, weekend activities, snacks, social media, school subjects, and animals
+- Implemented `/add-questions` admin command allowing server admins to add custom questions during runtime
+- Questions file now contains 43 total questions for varied gameplay
+
 # System Architecture
 
 ## Bot Framework
