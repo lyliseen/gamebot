@@ -15,6 +15,14 @@ Preferred communication style: Simple, everyday language.
 - Questions file now contains 43 total questions for varied gameplay
 - Total commands increased to 12 with comprehensive game and admin functionality
 
+## UI/UX Redesign (August 7, 2025)
+- Updated all embed layouts with custom Discord emoji formatting using noia and chameleon emojis
+- Changed all embed colors to #a6b3c2 for consistent visual branding
+- Redesigned `/leaderboard` with top 5 ranking format and runners-up section
+- Enhanced `/botinfo` with side-by-side stats layout and organized command sections
+- Improved admin command responses with quote-style formatting and enhanced readability
+- Standardized all success/status messages with new emoji and formatting system
+
 # System Architecture
 
 ## Bot Framework

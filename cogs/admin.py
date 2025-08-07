@@ -37,9 +37,9 @@ class AdminCog(commands.Cog):
         self.bot.config.set_category_id(interaction.guild.id, category.id)
         
         embed = discord.Embed(
-            title="✅ Category Set",
-            description=f"Game channels will now be created in: {category.mention}",
-            color=0x00ff00
+            title="<:noia:1402845367493595147> **Category Set**",
+            description=f"> *Game channels will now be created in: {category.mention}*",
+            color=0xa6b3c2
         )
         await interaction.response.send_message(embed=embed)
     
@@ -68,16 +68,16 @@ class AdminCog(commands.Cog):
         if action == "add":
             self.bot.config.add_admin_role(interaction.guild.id, role.id)
             embed = discord.Embed(
-                title="✅ Admin Role Added",
-                description=f"{role.mention} can now use admin commands.",
-                color=0x00ff00
+                title="<:noia:1402845367493595147> **Admin Role Added**",
+                description=f"> {role.mention} *can now use admin commands.*",
+                color=0xa6b3c2
             )
         else:  # remove
             self.bot.config.remove_admin_role(interaction.guild.id, role.id)
             embed = discord.Embed(
-                title="✅ Admin Role Removed",
-                description=f"{role.mention} can no longer use admin commands.",
-                color=0x00ff00
+                title="<:noia:1402845367493595147> **Admin Role Removed**",
+                description=f"> {role.mention} *can no longer use admin commands.*",
+                color=0xa6b3c2
             )
         
         await interaction.response.send_message(embed=embed)
@@ -107,16 +107,16 @@ class AdminCog(commands.Cog):
         if action == "add":
             self.bot.config.add_host_role(interaction.guild.id, role.id)
             embed = discord.Embed(
-                title="✅ Host Role Added",
-                description=f"{role.mention} can now host games.",
-                color=0x00ff00
+                title="<:noia:1402845367493595147> **Host Role Added**",
+                description=f"> *{role.mention} can now host games.*",
+                color=0xa6b3c2
             )
         else:  # remove
             self.bot.config.remove_host_role(interaction.guild.id, role.id)
             embed = discord.Embed(
-                title="✅ Host Role Removed",
-                description=f"{role.mention} can no longer host games.",
-                color=0x00ff00
+                title="<:noia:1402845367493595147> **Host Role Removed**",
+                description=f"> *{role.mention} can no longer host games.*",
+                color=0xa6b3c2
             )
         
         await interaction.response.send_message(embed=embed)
@@ -132,18 +132,18 @@ class AdminCog(commands.Cog):
         
         if not session:
             embed = discord.Embed(
-                title="📊 Game Status",
-                description="No active game in this server.",
-                color=0x9932cc
+                title="<:chameleon:1402851053736562770> **Game Status**",
+                description="> *No active game in this server.*",
+                color=0xa6b3c2
             )
         else:
             embed = discord.Embed(
-                title="📊 Game Status",
+                title="<:chameleon:1402851053736562770> **Game Status**",
                 description=f"**State:** {session.state.title()}\n"
                            f"**Host:** {session.host.mention}\n"
                            f"**Players:** {len(session.players)}\n"
                            f"**Channel:** {session.game_channel.mention if session.game_channel else 'Not created'}",
-                color=0x9932cc
+                color=0xa6b3c2
             )
             
             if session.players:
@@ -185,9 +185,9 @@ class AdminCog(commands.Cog):
         self.bot.remove_game_session(interaction.guild.id)
         
         embed = discord.Embed(
-            title="✅ Game Ended",
-            description="The current game has been forcefully ended and cleaned up.",
-            color=0x00ff00
+            title="<:noia:1402845367493595147> **Game Ended**",
+            description="> *The current game has been forcefully ended and cleaned up.*",
+            color=0xa6b3c2
         )
         await interaction.response.send_message(embed=embed)
     
@@ -195,16 +195,8 @@ class AdminCog(commands.Cog):
     async def botinfo(self, interaction: discord.Interaction):
         """Show bot information"""
         embed = discord.Embed(
-            title="🤖 Chameleon Bot Information",
-            color=0x9932cc
-        )
-        
-        # Basic info
-        embed.add_field(
-            name="📊 Server Stats",
-            value=f"Guilds: {len(self.bot.guilds)}\n"
-                  f"Users: {len(set(self.bot.get_all_members()))}",
-            inline=True
+            title="<:chameleon:1402851053736562770> **Chameleon Bot Information**",
+            color=0xa6b3c2
         )
         
         # Guild-specific settings
@@ -214,35 +206,38 @@ class AdminCog(commands.Cog):
         admin_roles = self.bot.config.get_admin_roles(interaction.guild.id)
         host_roles = self.bot.config.get_host_roles(interaction.guild.id)
         
-        settings_text = f"**Game Category:** {category.mention if category else 'Not set'}\n"
-        settings_text += f"**Admin Roles:** {len(admin_roles)} set\n"
-        settings_text += f"**Host Roles:** {len(host_roles)} set"
+        # Server Stats and Settings side by side
+        server_stats = f"`Guilds: {len(self.bot.guilds)}`\n`Users: {len(set(self.bot.get_all_members()))}`"
+        server_settings = f"`Admin Roles: {len(admin_roles)} set`\n`Host Roles: {len(host_roles)} set`"
         
         embed.add_field(
-            name="⚙️ Server Settings",
-            value=settings_text,
+            name="゛<:noia:1402845365933182976>  **Server Stats**",
+            value=server_stats,
             inline=True
         )
         
-        # Commands
         embed.add_field(
-            name="🎮 Game Commands",
-            value="`/help` - Learn how to play\n"
-                  "`/play-chameleon` - Start game setup\n"
-                  "`/join` - Join current game\n"
-                  "`/start-chameleon` - Begin game\n"
-                  "`/leaderboard` - View stats",
+            name="゛<:noia:1402845365933182976>  **Server Settings**",
+            value=server_settings,
+            inline=True
+        )
+        
+        # Add empty field for spacing
+        embed.add_field(name="\u200b", value="\u200b", inline=False)
+        
+        # Commands
+        game_commands = "`/help` - Learn how to play\n`/play-chameleon` - Start game setup\n`/join` - Join current game\n`/start-chameleon` - Begin game\n`/leaderboard` - View stats"
+        admin_commands = "`/categoryset` - Set game category\n`/admin-roles` - Manage admin roles\n`/host-roles` - Manage host roles\n`/game-status` - Check game status\n`/force-end` - End current game\n`/add-questions` - Add new questions"
+        
+        embed.add_field(
+            name="゛<:noia:1402845374003155046>   **Game Commands**",
+            value=game_commands,
             inline=False
         )
         
         embed.add_field(
-            name="⚙️ Admin Commands",
-            value="`/categoryset` - Set game category\n"
-                  "`/admin-roles` - Manage admin roles\n"
-                  "`/host-roles` - Manage host roles\n"
-                  "`/game-status` - Check game status\n"
-                  "`/force-end` - End current game\n"
-                  "`/add-questions` - Add new questions",
+            name="゛<:noia:1402845369024643243>  **Admin Commands**",
+            value=admin_commands,
             inline=False
         )
         
@@ -343,13 +338,13 @@ Good luck, and watch out for the Chameleon! 🦎
                 game_cog.questions = game_cog.load_questions()
             
             embed = discord.Embed(
-                title="✅ Question Added",
-                description=f"**Question:** {question}\n**Hint:** {hint}",
-                color=0x00ff00
+                title="<:noia:1402845367493595147>  **Question Added**",
+                description=f"> **Question:** {question}\n> **Hint:** {hint}",
+                color=0xa6b3c2
             )
             embed.add_field(
-                name="Total Questions",
-                value=f"{len(questions)} questions now available",
+                name="**Total Questions**",
+                value=f"> {len(questions)} *questions now available*",
                 inline=False
             )
             

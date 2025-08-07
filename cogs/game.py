@@ -622,40 +622,50 @@ Everyone else will receive the same question. You will not — but you'll get a 
         
         if not players:
             embed = discord.Embed(
-                title="📊 Leaderboard",
+                title="゛<:noia:1402846105640898730> ***top 5 lb***",
                 description="No games played yet! Use `/play-chameleon` to start.",
-                color=0x9932cc
+                color=0xa6b3c2
             )
             await interaction.response.send_message(embed=embed)
             return
         
-        embed = discord.Embed(
-            title="📊 Server Leaderboard",
-            color=0x9932cc
-        )
-        
         leaderboard_text = ""
-        for i, player in enumerate(players, 1):
+        position_names = ["1st", "2nd", "3rd", "4th", "5th"]
+        runners_up = []
+        
+        for i, player in enumerate(players[:5]):
             try:
                 user = interaction.guild.get_member(player['user_id'])
                 username = user.display_name if user else f"Unknown User ({player['user_id']})"
                 
+                position = position_names[i] if i < 5 else f"{i+1}th"
                 leaderboard_text += (
-                    f"**{i}.** {username}\n"
-                    f"   • Total Wins: {player['total_wins']}\n"
-                    f"   • Innocent Wins: {player['innocent_wins']}\n"
-                    f"   • Chameleon Wins: {player['chameleon_wins']}\n"
-                    f"   • Games Played: {player['games_played']}\n"
-                    f"   • Win Rate: {player['win_rate']:.1%}\n\n"
+                    f"{position} : {username}\n"
+                    f"<:z_reply:1384503027687362640>innocent wins: {player['innocent_wins']}\n"
+                    f"<:z_reply:1384503027687362640>chameleon wins: {player['chameleon_wins']}\n\n"
                 )
             except Exception as e:
                 logger.error(f"Error formatting leaderboard entry: {e}")
                 continue
         
-        if leaderboard_text:
-            embed.description = leaderboard_text
-        else:
-            embed.description = "Error loading leaderboard data."
+        # Add runners up if there are more than 5 players
+        if len(players) > 5:
+            for player in players[5:7]:  # Show 2 runners up
+                try:
+                    user = interaction.guild.get_member(player['user_id'])
+                    username = user.display_name if user else f"Unknown User ({player['user_id']})"
+                    runners_up.append(username)
+                except:
+                    continue
+        
+        if runners_up:
+            leaderboard_text += f"-# *runerups : {' & '.join(runners_up)}*"
+        
+        embed = discord.Embed(
+            title="゛<:noia:1402846105640898730> ***top 5 lb***",
+            description=leaderboard_text if leaderboard_text else "Error loading leaderboard data.",
+            color=0xa6b3c2
+        )
         
         await interaction.response.send_message(embed=embed)
 
