@@ -1,0 +1,8 @@
+include data/*.json
+include game_data/*.json
+include *.md
+include *.txt
+include Procfile
+recursive-exclude __pycache__ *
+recursive-exclude *.pyc *
+recursive-exclude attached_assets *

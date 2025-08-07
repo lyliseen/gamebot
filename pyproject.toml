@@ -7,10 +7,16 @@ dependencies = [
     "discord-py>=2.5.2",
 ]
 
-[project.scripts]
-chameleon-bot = "main:main"
-start = "run:main"
-
 [build-system]
 requires = ["setuptools>=45", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["main", "bot", "config", "database"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cogs*"]
+
+[tool.setuptools.package-data]
+"*" = ["data/*.json", "game_data/*.json"]
