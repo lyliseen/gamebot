@@ -227,7 +227,8 @@ class AdminCog(commands.Cog):
         # Commands
         embed.add_field(
             name="🎮 Game Commands",
-            value="`/play-chameleon` - Start game setup\n"
+            value="`/help` - Learn how to play\n"
+                  "`/play-chameleon` - Start game setup\n"
                   "`/join` - Join current game\n"
                   "`/start-chameleon` - Begin game\n"
                   "`/leaderboard` - View stats",
@@ -246,6 +247,47 @@ class AdminCog(commands.Cog):
         )
         
         await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="help", description="Learn how to play The Chameleon game")
+    async def help_command(self, interaction: discord.Interaction):
+        """Show game instructions"""
+        help_text = """<:xx_blank:1308798611726794793>
+                      <:chameleon:1402851053736562770> ‎‎ ‎ ‎ ‎ ‎ **chameleon**
+-# <:xx_blank:1308798611726794793>                                       *how to play :*
+
+<:xx_blank:1308798611726794793> ‎ ‎ ‎       ‎ ₊‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ The Chameleon is a social deduction game where one player is secretly the "Chameleon" trying to blend in with the innocent players!
+
+**🎮 Game Setup:**
+• Use `/play-chameleon` to start a new game
+• Other players use `/join` to participate (minimum 3 players)
+• Host uses `/start-chameleon` when everyone's ready
+
+**🦎 How It Works:**
+• Everyone gets a role via private message
+• **Innocent players** receive the same question
+• **The Chameleon** only gets a hint about the topic
+• Everyone submits their answer privately
+
+**💬 Discussion Phase:**
+• All answers are revealed publicly
+• Players discuss and try to spot the Chameleon
+• The Chameleon tries to blend in without knowing the exact question!
+
+**🗳️ Voting:**
+• Vote for who you think is the Chameleon
+• If the Chameleon is caught, they get one final guess at the question
+• If they guess correctly, the Chameleon wins!
+• If not, the innocent players win!
+
+**⚙️ Admin Commands:**
+• `/categoryset` - Set where game channels are created
+• `/admin-roles` - Manage who can use admin commands
+• `/add-questions` - Add custom questions to the game
+
+Good luck, and watch out for the Chameleon! 🦎
+<:xx_blank:1308798611726794793>"""
+
+        await interaction.response.send_message(help_text)
     
     @app_commands.command(name="add-questions", description="Add a new question to the game")
     @app_commands.describe(

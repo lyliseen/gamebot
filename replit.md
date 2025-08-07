@@ -11,7 +11,9 @@ Preferred communication style: Simple, everyday language.
 ## Question Database Expansion (August 7, 2025)
 - Added 12 new questions to the game database covering study locations, movie venues, food topics, accessories, drinks, transportation, pets, weekend activities, snacks, social media, school subjects, and animals
 - Implemented `/add-questions` admin command allowing server admins to add custom questions during runtime
+- Added `/help` command with custom emoji formatting to teach new players how to play the game
 - Questions file now contains 43 total questions for varied gameplay
+- Total commands increased to 12 with comprehensive game and admin functionality
 
 # System Architecture
 
