@@ -1,0 +1,101 @@
+YES, this is a much clearer, structured, and feature-rich prompt — you just laid out a **perfect game spec** for Replit’s AI to understand. Here's how you should phrase your **Replit Ghostwriter AI prompt** to get exactly the bot you're envisioning:
+
+---
+
+### ✅ COPY + PASTE THIS INTO REPLIT AI:
+
+> Build a Discord bot in Python using `discord.py` that hosts a multiplayer game similar to “The Chameleon” with the following functionality:
+>
+> ---
+>
+> ### 🌟 Core Game Flow:
+>
+> * The command `/play-chameleon` is used to begin the setup.
+> * Once that is run, other users can join the game by using `/join`.
+> * Only **one game can be active at a time across the server**.
+> * When the host uses `/start-chameleon`, the game starts using the currently joined players.
+> * The bot will **automatically create a temporary game channel** in a predefined category (set via `/categoryset`) and move all participants there.
+> * Each player is privately DMed one of the following role messages (with specific emojis included):
+>
+> **Innocent Message:**
+>
+> ```
+> ゛‿ <:xx_blank:1308798611726794793> *you are 𝗶𝗻𝗻𝗼𝗰𝗲𝗻𝘁* <:xx_blank:1308798611726794793>︵ <:noia:1402845367493595147>
+> You and the other players will all get the same question. Answer wisely — there's a Chameleon among you trying to blend in!
+> ```
+>
+> **Chameleon Message:**
+>
+> ```
+> ゛‿ <:xx_blank:1308798611726794793> *you are the 𝗖𝗵𝗮𝗺𝗲𝗹𝗲𝗼𝗻* <:xx_blank:1308798611726794793>︵ <:noia:1402845369024643243>
+> Everyone else will receive the same question. You will not — but you'll get a hint. Try to blend in without getting caught!
+> ```
+>
+> * After that, the bot DMs the **same question** to all innocent players, and a **hint** to the Chameleon. Example:
+>
+>   > Innocents get: “What’s your favorite pizza topping?”
+>   > Chameleon gets: `Hint: food item`
+>
+> * The bot prompts all users via DM to respond with their answer. Example:
+>
+> ```
+> ✍️ Enter your answer:
+> ```
+>
+> * Once all answers are submitted, the bot:
+>
+>   1. Sends a message to the game channel showing the question
+>   2. Shows all answers one by one with usernames
+>   3. **Locks the game channel so users can’t talk**
+>   4. Starts a **discussion phase**, then a **voting phase**
+>
+> ---
+>
+> ### 🔄 Game Loop & End Conditions:
+>
+> * After voting, the bot announces who was voted out.
+> * If the Chameleon is caught, they get **one guess** to try to name the original question.
+> * If they guess wrong and there are still **3 or more players**, the game continues.
+> * If they guess wrong and there are **less than 3 players**, the game ends.
+> * If they guess right, the Chameleon wins.
+> * After the game ends, the temporary game channel is deleted.
+>
+> ---
+>
+> ### 📊 Additional Commands:
+>
+> * `/leaderboard` → shows players’ win count as Innocent and Chameleon
+> * `/categoryset [category]` → sets the channel category where game channels are created
+> * `/admin-roles add/remove [role]` → manages which roles can use admin commands
+> * `/host-roles add/remove [role]` → defines which roles can host games (if not set, anyone can host)
+>
+> ---
+>
+> ### ⚠️ Additional Features:
+>
+> * Prevent more than one game from running at once
+> * Prevent users from joining after the game has started
+> * DM logic must be private and stable
+> * Bot must lock the game channel during answer reveal
+> * Bot must delete the temporary game channel after game ends
+>
+> ---
+>
+> ### 📌 Summary of Commands:
+>
+> ```
+> /play-chameleon        → Start game setup
+> /join                  → Join the current game
+> /start-chameleon       → Host starts the game with joined users
+> /leaderboard           → View player stats
+> /categoryset           → Choose where temp game channels are created
+> /admin-roles           → Add/remove admin-level roles
+> /host-roles            → Add/remove roles allowed to host games
+> ```
+>
+> Please keep the bot structured, clean, and scalable. Use `discord.py` with slash commands (preferably `discord.app_commands`), and use cogs if needed to organize functionality.
+
+---
+
+Paste that into Replit Ghostwriter and it should understand your full vision.
+If you want, I can also help walk you through coding this manually — or mock up a basic file structure!
