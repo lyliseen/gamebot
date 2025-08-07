@@ -1,0 +1,53 @@
+# Overview
+
+This is a Discord bot that implements "The Chameleon" party game where players try to identify a hidden Chameleon player among them. The bot manages multiplayer game sessions with role assignment, question/answer phases, discussion periods, and voting mechanics. Players receive different information based on their role - innocent players get the actual question while the Chameleon receives only a hint and must blend in without being discovered.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Bot Framework
+- **Discord.py Library**: Uses the modern discord.py library with slash commands as the primary interface and traditional prefix commands as fallback
+- **Cog System**: Modular architecture separating game logic (`cogs/game.py`) from administrative functions (`cogs/admin.py`)
+- **Intents Configuration**: Enables message content, guild, and member intents for full bot functionality
+
+## Game State Management
+- **Session-Based Architecture**: Each guild can have one active game session stored in `bot.active_games` dictionary
+- **GameSession Class**: Encapsulates all game state including players, current phase, answers, votes, and timing
+- **State Machine**: Games progress through defined states: setup → collecting_answers → discussion → voting → ended
+- **Channel Management**: Automatically creates temporary game channels in administrator-defined categories
+
+## Data Persistence
+- **File-Based Storage**: Uses JSON files for lightweight data persistence without database overhead
+- **Configuration System**: Guild-specific settings stored in `data/settings.json` for category assignments and admin roles
+- **Leaderboard Tracking**: Player statistics maintained in `data/leaderboard.json` for cross-session persistence
+- **Game Content**: Questions and hints stored in `game_data/questions.json` for easy content management
+
+## Permission System
+- **Role-Based Access**: Administrators can designate specific Discord roles as bot admins
+- **Permission Checks**: Commands verify user permissions before execution using Discord's built-in permission system
+- **Guild Isolation**: All settings and game data are isolated per Discord server
+
+## Game Flow Architecture
+- **Asynchronous Design**: Heavy use of async/await for non-blocking Discord API calls and game timing
+- **DM-Based Communication**: Private messaging for role assignments and answer collection to maintain game secrecy
+- **Phase Management**: Structured game phases with automatic progression and timing controls
+- **Error Handling**: Comprehensive logging and error recovery throughout the game flow
+
+# External Dependencies
+
+## Discord Integration
+- **Discord.py**: Primary library for Discord bot functionality and API interaction
+- **Discord API**: Real-time communication with Discord servers for messaging, channel management, and user interactions
+
+## Runtime Environment
+- **Python 3.x**: Core runtime requiring modern async/await support
+- **Environment Variables**: `DISCORD_TOKEN` required for bot authentication
+- **File System**: Local file storage for JSON-based data persistence in `data/` directory
+
+## Logging Infrastructure
+- **Python Logging**: Built-in logging module for debugging and monitoring
+- **File Logging**: Persistent logs written to `bot.log` for troubleshooting
+- **Console Output**: Real-time logging to console for development and deployment monitoring

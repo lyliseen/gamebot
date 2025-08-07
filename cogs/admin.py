@@ -1,0 +1,250 @@
+"""
+Admin commands for the Chameleon bot
+"""
+import discord
+from discord.ext import commands
+from discord import app_commands
+import logging
+
+logger = logging.getLogger(__name__)
+
+class AdminCog(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+    
+    def is_admin_or_manage_guild(self, interaction):
+        """Check if user is admin or has manage guild permissions"""
+        if not interaction.guild:
+            return False
+        return (interaction.user.guild_permissions.manage_guild or 
+                self.bot.config.is_admin(interaction.guild.id, interaction.user.roles))
+    
+    @app_commands.command(name="categoryset", description="Set the category for game channels")
+    @app_commands.describe(category="The category where game channels will be created")
+    async def set_category(self, interaction: discord.Interaction, category: discord.CategoryChannel):
+        """Set the category for game channels"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        if not self.is_admin_or_manage_guild(interaction):
+            await interaction.response.send_message(
+                "❌ You need Manage Server permission or admin role to use this command.", 
+                ephemeral=True
+            )
+            return
+        
+        self.bot.config.set_category_id(interaction.guild.id, category.id)
+        
+        embed = discord.Embed(
+            title="✅ Category Set",
+            description=f"Game channels will now be created in: {category.mention}",
+            color=0x00ff00
+        )
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="admin-roles", description="Manage admin roles")
+    @app_commands.describe(
+        action="Add or remove a role",
+        role="The role to add or remove"
+    )
+    @app_commands.choices(action=[
+        app_commands.Choice(name="add", value="add"),
+        app_commands.Choice(name="remove", value="remove")
+    ])
+    async def admin_roles(self, interaction: discord.Interaction, action: str, role: discord.Role):
+        """Manage admin roles"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        if not interaction.user.guild_permissions.manage_guild:
+            await interaction.response.send_message(
+                "❌ You need Manage Server permission to use this command.", 
+                ephemeral=True
+            )
+            return
+        
+        if action == "add":
+            self.bot.config.add_admin_role(interaction.guild.id, role.id)
+            embed = discord.Embed(
+                title="✅ Admin Role Added",
+                description=f"{role.mention} can now use admin commands.",
+                color=0x00ff00
+            )
+        else:  # remove
+            self.bot.config.remove_admin_role(interaction.guild.id, role.id)
+            embed = discord.Embed(
+                title="✅ Admin Role Removed",
+                description=f"{role.mention} can no longer use admin commands.",
+                color=0x00ff00
+            )
+        
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="host-roles", description="Manage host roles")
+    @app_commands.describe(
+        action="Add or remove a role",
+        role="The role to add or remove"
+    )
+    @app_commands.choices(action=[
+        app_commands.Choice(name="add", value="add"),
+        app_commands.Choice(name="remove", value="remove")
+    ])
+    async def host_roles(self, interaction: discord.Interaction, action: str, role: discord.Role):
+        """Manage host roles"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        if not self.is_admin_or_manage_guild(interaction):
+            await interaction.response.send_message(
+                "❌ You need Manage Server permission or admin role to use this command.", 
+                ephemeral=True
+            )
+            return
+        
+        if action == "add":
+            self.bot.config.add_host_role(interaction.guild.id, role.id)
+            embed = discord.Embed(
+                title="✅ Host Role Added",
+                description=f"{role.mention} can now host games.",
+                color=0x00ff00
+            )
+        else:  # remove
+            self.bot.config.remove_host_role(interaction.guild.id, role.id)
+            embed = discord.Embed(
+                title="✅ Host Role Removed",
+                description=f"{role.mention} can no longer host games.",
+                color=0x00ff00
+            )
+        
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="game-status", description="Check current game status")
+    async def game_status(self, interaction: discord.Interaction):
+        """Check the current game status"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        session = self.bot.get_game_session(interaction.guild.id)
+        
+        if not session:
+            embed = discord.Embed(
+                title="📊 Game Status",
+                description="No active game in this server.",
+                color=0x9932cc
+            )
+        else:
+            embed = discord.Embed(
+                title="📊 Game Status",
+                description=f"**State:** {session.state.title()}\n"
+                           f"**Host:** {session.host.mention}\n"
+                           f"**Players:** {len(session.players)}\n"
+                           f"**Channel:** {session.game_channel.mention if session.game_channel else 'Not created'}",
+                color=0x9932cc
+            )
+            
+            if session.players:
+                player_list = "\n".join([f"• {player.mention}" for player in session.players])
+                embed.add_field(name="Player List", value=player_list, inline=False)
+        
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="force-end", description="Force end the current game")
+    async def force_end(self, interaction: discord.Interaction):
+        """Force end the current game"""
+        if not interaction.guild:
+            await interaction.response.send_message("❌ This command can only be used in a server.", ephemeral=True)
+            return
+            
+        if not self.is_admin_or_manage_guild(interaction):
+            await interaction.response.send_message(
+                "❌ You need Manage Server permission or admin role to use this command.", 
+                ephemeral=True
+            )
+            return
+        
+        session = self.bot.get_game_session(interaction.guild.id)
+        
+        if not session:
+            await interaction.response.send_message(
+                "❌ No active game to end.", 
+                ephemeral=True
+            )
+            return
+        
+        # Clean up game
+        try:
+            if session.game_channel:
+                await session.game_channel.delete()
+        except Exception as e:
+            logger.error(f"Error deleting game channel: {e}")
+        
+        self.bot.remove_game_session(interaction.guild.id)
+        
+        embed = discord.Embed(
+            title="✅ Game Ended",
+            description="The current game has been forcefully ended and cleaned up.",
+            color=0x00ff00
+        )
+        await interaction.response.send_message(embed=embed)
+    
+    @app_commands.command(name="botinfo", description="Show bot information and settings")
+    async def botinfo(self, interaction: discord.Interaction):
+        """Show bot information"""
+        embed = discord.Embed(
+            title="🤖 Chameleon Bot Information",
+            color=0x9932cc
+        )
+        
+        # Basic info
+        embed.add_field(
+            name="📊 Server Stats",
+            value=f"Guilds: {len(self.bot.guilds)}\n"
+                  f"Users: {len(set(self.bot.get_all_members()))}",
+            inline=True
+        )
+        
+        # Guild-specific settings
+        category_id = self.bot.config.get_category_id(interaction.guild.id)
+        category = interaction.guild.get_channel(category_id) if category_id else None
+        
+        admin_roles = self.bot.config.get_admin_roles(interaction.guild.id)
+        host_roles = self.bot.config.get_host_roles(interaction.guild.id)
+        
+        settings_text = f"**Game Category:** {category.mention if category else 'Not set'}\n"
+        settings_text += f"**Admin Roles:** {len(admin_roles)} set\n"
+        settings_text += f"**Host Roles:** {len(host_roles)} set"
+        
+        embed.add_field(
+            name="⚙️ Server Settings",
+            value=settings_text,
+            inline=True
+        )
+        
+        # Commands
+        embed.add_field(
+            name="🎮 Game Commands",
+            value="`/play-chameleon` - Start game setup\n"
+                  "`/join` - Join current game\n"
+                  "`/start-chameleon` - Begin game\n"
+                  "`/leaderboard` - View stats",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="⚙️ Admin Commands",
+            value="`/categoryset` - Set game category\n"
+                  "`/admin-roles` - Manage admin roles\n"
+                  "`/host-roles` - Manage host roles\n"
+                  "`/game-status` - Check game status\n"
+                  "`/force-end` - End current game",
+            inline=False
+        )
+        
+        await interaction.response.send_message(embed=embed)
+
+async def setup(bot):
+    await bot.add_cog(AdminCog(bot))

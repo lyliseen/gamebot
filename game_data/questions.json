@@ -1,0 +1,122 @@
+[
+  {
+    "question": "What's your favorite pizza topping?",
+    "hint": "food item"
+  },
+  {
+    "question": "Name a popular movie genre",
+    "hint": "entertainment category"
+  },
+  {
+    "question": "What's a common household pet?",
+    "hint": "animal"
+  },
+  {
+    "question": "Name a school subject",
+    "hint": "education topic"
+  },
+  {
+    "question": "What's a popular social media platform?",
+    "hint": "website/app"
+  },
+  {
+    "question": "Name a type of weather",
+    "hint": "natural phenomenon"
+  },
+  {
+    "question": "What's a common breakfast food?",
+    "hint": "morning meal"
+  },
+  {
+    "question": "Name a musical instrument",
+    "hint": "makes music"
+  },
+  {
+    "question": "What's a popular sport?",
+    "hint": "physical activity"
+  },
+  {
+    "question": "Name a color of the rainbow",
+    "hint": "visible spectrum"
+  },
+  {
+    "question": "What's a type of transportation?",
+    "hint": "vehicle/method"
+  },
+  {
+    "question": "Name a room in a house",
+    "hint": "living space"
+  },
+  {
+    "question": "What's a popular video game genre?",
+    "hint": "gaming category"
+  },
+  {
+    "question": "Name a piece of clothing",
+    "hint": "wearable item"
+  },
+  {
+    "question": "What's a common job/profession?",
+    "hint": "career"
+  },
+  {
+    "question": "Name a type of fruit",
+    "hint": "edible plant"
+  },
+  {
+    "question": "What's a popular streaming service?",
+    "hint": "entertainment platform"
+  },
+  {
+    "question": "Name a board game",
+    "hint": "tabletop game"
+  },
+  {
+    "question": "What's a type of exercise?",
+    "hint": "physical activity"
+  },
+  {
+    "question": "Name a kitchen appliance",
+    "hint": "cooking device"
+  },
+  {
+    "question": "What's a popular vacation destination?",
+    "hint": "travel location"
+  },
+  {
+    "question": "Name a type of dance",
+    "hint": "movement style"
+  },
+  {
+    "question": "What's a common hobby?",
+    "hint": "leisure activity"
+  },
+  {
+    "question": "Name a superhero",
+    "hint": "fictional character"
+  },
+  {
+    "question": "What's a type of book genre?",
+    "hint": "literature category"
+  },
+  {
+    "question": "Name a holiday",
+    "hint": "celebration day"
+  },
+  {
+    "question": "What's a popular car brand?",
+    "hint": "vehicle manufacturer"
+  },
+  {
+    "question": "Name a type of flower",
+    "hint": "blooming plant"
+  },
+  {
+    "question": "What's a common fear/phobia?",
+    "hint": "anxiety trigger"
+  },
+  {
+    "question": "Name a type of candy",
+    "hint": "sweet treat"
+  }
+]
