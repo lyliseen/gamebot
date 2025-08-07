@@ -30,3 +30,5 @@ outputType = "webview"
 
 [deployment]
 deploymentTarget = "gce"
+build = ["sh", "-c", "pip install -r /dev/null || pip install discord.py"]
+run = ["sh", "-c", "python deploy.py"]
