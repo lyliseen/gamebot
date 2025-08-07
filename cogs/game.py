@@ -253,29 +253,48 @@ class GameCog(commands.Cog):
             
         except Exception as e:
             logger.error(f"Error starting game: {e}")
-            await interaction.followup.send(f"❌ Error starting game: {e}")
+            await interaction.followup.send(f"> *go to {session.game_channel.mention} to proceed*")
     
     async def send_role_messages(self, session):
         """Send role assignments and questions to players"""
-        innocent_message = """゛‿ <:xx_blank:1308798611726794793> *you are 𝗶𝗻𝗻𝗼𝗰𝗲𝗻𝘁* <:xx_blank:1308798611726794793>︵ <:noia:1402845367493595147>
-You and the other players will all get the same question. Answer wisely — there's a Chameleon among you trying to blend in!"""
-        
-        chameleon_message = """゛‿ <:xx_blank:1308798611726794793> *you are the 𝗖𝗵𝗮𝗺𝗲𝗹𝗲𝗼𝗻* <:xx_blank:1308798611726794793>︵ <:noia:1402845369024643243>
-Everyone else will receive the same question. You will not — but you'll get a hint. Try to blend in without getting caught!"""
-        
         for player in session.players:
             try:
                 if player == session.chameleon:
-                    # Send chameleon message and hint
-                    await player.send(chameleon_message)
-                    await player.send(f"**Hint:** {session.hint}")
+                    # Send chameleon embed
+                    chameleon_embed = discord.Embed(
+                        title="<:chameleon:1402851053736562770> **You are the Chameleon**",
+                        description="> *Everyone else will receive the same question. You will not — but you'll get a hint. Try to blend in without getting caught!*",
+                        color=0xa6b3c2
+                    )
+                    chameleon_embed.add_field(
+                        name="<:noia:1402845369024643243> **Your Hint**",
+                        value=f"> {session.hint}",
+                        inline=False
+                    )
+                    chameleon_embed.add_field(
+                        name="<:noia:1402845374003155046> **Enter your answer:**",
+                        value="> *Reply to this message with your answer*",
+                        inline=False
+                    )
+                    await player.send(embed=chameleon_embed)
                 else:
-                    # Send innocent message and question
-                    await player.send(innocent_message)
-                    await player.send(f"**Question:** {session.question}")
-                
-                # Ask for answer
-                await player.send("✍️ **Enter your answer:**")
+                    # Send innocent embed
+                    innocent_embed = discord.Embed(
+                        title="<:noia:1402845367493595147> **You are Innocent**",
+                        description="> *You and the other players will all get the same question. Answer wisely — there's a Chameleon among you trying to blend in!*",
+                        color=0xa6b3c2
+                    )
+                    innocent_embed.add_field(
+                        name="<:noia:1402845374003155046> **Your Question**",
+                        value=f"> {session.question}",
+                        inline=False
+                    )
+                    innocent_embed.add_field(
+                        name="<:noia:1402845374003155046> **Enter your answer:**",
+                        value="> *Reply to this message with your answer*",
+                        inline=False
+                    )
+                    await player.send(embed=innocent_embed)
                 
             except discord.Forbidden:
                 logger.warning(f"Couldn't DM {player.name}")
@@ -461,12 +480,12 @@ Everyone else will receive the same question. You will not — but you'll get a 
         
         if voted_out == session.chameleon:
             elimination_embed.add_field(
-                name="🦎 Chameleon Caught!",
-                value="The Chameleon has one chance to guess the original question to win!",
+                name="<:chameleon:1402851053736562770> **Chameleon Caught!**",
+                value="> *The Chameleon has been eliminated! Innocents win!*",
                 inline=False
             )
             await session.game_channel.send(embed=elimination_embed)
-            await self.chameleon_final_guess(session)
+            await self.end_game(session, None, "innocent")
         else:
             elimination_embed.add_field(
                 name="😈 Chameleon Survives!",
@@ -476,67 +495,7 @@ Everyone else will receive the same question. You will not — but you'll get a 
             await session.game_channel.send(embed=elimination_embed)
             await self.end_game(session, session.chameleon, "chameleon")
     
-    async def chameleon_final_guess(self, session):
-        """Handle Chameleon's final guess attempt"""
-        try:
-            guess_embed = discord.Embed(
-                title="<:chameleon:1402851053736562770> **Chameleon's Final Chance**",
-                description=f"> {session.chameleon.mention}, you have 60 seconds to guess the original question!",
-                color=0xa6b3c2
-            )
-            await session.game_channel.send(embed=guess_embed)
-            
-            def check(message):
-                return (message.author == session.chameleon and 
-                       message.channel == session.game_channel)
-            
-            # Temporarily allow chameleon to speak
-            await session.game_channel.set_permissions(session.chameleon, send_messages=True)
-            
-            try:
-                guess_message = await self.bot.wait_for('message', check=check, timeout=60)
-                guess = guess_message.content.lower().strip()
-                correct_answer = session.question.lower().strip()
-                
-                # Simple similarity check (could be improved)
-                if guess in correct_answer or correct_answer in guess:
-                    result_embed = discord.Embed(
-                        title="<:noia:1402845375206916196> **Chameleon Wins!**",
-                        description=f"> **Correct guess:** {guess_message.content}\n"
-                                   f"> **Original question:** {session.question}",
-                        color=0xa6b3c2
-                    )
-                    await session.game_channel.send(embed=result_embed)
-                    await self.end_game(session, session.chameleon, "chameleon")
-                else:
-                    result_embed = discord.Embed(
-                        title="<:noia:1402845367493595147> **Wrong Guess!**",
-                        description=f"> **Guess:** {guess_message.content}\n"
-                                   f"> **Correct question:** {session.question}\n"
-                                   "> *Innocents win!*",
-                        color=0xa6b3c2
-                    )
-                    await session.game_channel.send(embed=result_embed)
-                    
-                    # Check if enough players remain for another round
-                    remaining_players = [p for p in session.players if p != session.chameleon]
-                    if len(remaining_players) >= 3:
-                        await self.continue_game(session, remaining_players)
-                    else:
-                        await self.end_game(session, None, "innocent")
-                        
-            except asyncio.TimeoutError:
-                timeout_embed = discord.Embed(
-                    title="<:noia:1402845367493595147> **Time's Up!**",
-                    description="> *Chameleon didn't guess in time. Innocents win!*",
-                    color=0xa6b3c2
-                )
-                await session.game_channel.send(embed=timeout_embed)
-                await self.end_game(session, None, "innocent")
-        
-        except Exception as e:
-            logger.error(f"Error in chameleon final guess: {e}")
-            await self.end_game(session, None, "innocent")
+
     
     async def continue_game(self, session, remaining_players):
         """Continue the game with remaining players"""
