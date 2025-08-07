@@ -11,6 +11,97 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+class VotingView(discord.ui.View):
+    def __init__(self, session, timeout=20):
+        super().__init__(timeout=timeout)
+        self.session = session
+        self.votes = {}
+        
+        # Create dropdown with player options
+        options = []
+        for player in session.players:
+            options.append(discord.SelectOption(
+                label=player.display_name,
+                value=str(player.id),
+                description=f"Vote to eliminate {player.display_name}"
+            ))
+        
+        select = VotingSelect(options, self.session, self.votes)
+        self.add_item(select)
+    
+    async def on_timeout(self):
+        # Process votes when time runs out
+        await self.process_votes()
+    
+    async def process_votes(self):
+        if not self.votes:
+            # No votes, random elimination
+            voted_out = random.choice(self.session.players)
+        else:
+            # Count votes
+            vote_counts = defaultdict(int)
+            for voter, voted_player_id in self.votes.items():
+                voted_player = discord.utils.get(self.session.players, id=int(voted_player_id))
+                if voted_player:
+                    vote_counts[voted_player] += 1
+            
+            # Find who got the most votes
+            max_votes = max(vote_counts.values())
+            tied_players = [player for player, count in vote_counts.items() if count == max_votes]
+            
+            if len(tied_players) > 1:
+                # Handle tie - continue to next round
+                await self.handle_tie_continue(tied_players, vote_counts)
+                return
+            else:
+                voted_out = tied_players[0]
+        
+        # Process elimination
+        from cogs.game import GameCog
+        game_cog = self.session.bot.get_cog('GameCog')
+        await game_cog.handle_elimination(self.session, voted_out)
+    
+    async def handle_tie_continue(self, tied_players, vote_counts):
+        # Create embed showing tie results and continuing
+        tie_embed = discord.Embed(
+            title="<:noia:1402845372023574649> **Voting Results - Tie!**",
+            description="> *Multiple players tied! Starting new round.*",
+            color=0xa6b3c2
+        )
+        
+        vote_text = ""
+        for player in self.session.players:
+            votes = vote_counts.get(player, 0)
+            vote_text += f"> {player.display_name} ({votes})\n"
+        
+        tie_embed.add_field(name="Vote Results", value=vote_text, inline=False)
+        await self.session.game_channel.send(embed=tie_embed)
+        
+        # Continue game with remaining players
+        from cogs.game import GameCog
+        game_cog = self.session.bot.get_cog('GameCog')
+        await game_cog.continue_game(self.session, self.session.players)
+
+class VotingSelect(discord.ui.Select):
+    def __init__(self, options, session, votes):
+        super().__init__(placeholder="Choose who to vote out...", options=options)
+        self.session = session
+        self.votes = votes
+    
+    async def callback(self, interaction: discord.Interaction):
+        if interaction.user not in self.session.players:
+            await interaction.response.send_message("You're not in this game!", ephemeral=True)
+            return
+        
+        self.votes[interaction.user] = self.values[0]
+        voted_player = discord.utils.get(self.session.players, id=int(self.values[0]))
+        
+        await interaction.response.send_message(f"You voted for {voted_player.display_name}!", ephemeral=True)
+        
+        # Check if everyone voted
+        if len(self.votes) >= len(self.session.players):
+            await self.view.process_votes()
+
 class GameSession:
     def __init__(self, guild, host, bot):
         self.guild = guild
@@ -241,7 +332,13 @@ class GameCog(commands.Cog):
                 inline=False
             )
             
-            await interaction.followup.send(embed=embed)
+            # Immediate message in original channel
+            redirect_embed = discord.Embed(
+                title="<:noia:1402845374003155046> **Game Started!**",
+                description=f"> Check your DMs and answer, then go to {session.game_channel.mention} to proceed",
+                color=0xa6b3c2
+            )
+            await interaction.followup.send(embed=redirect_embed)
             
             # Welcome message in game channel
             welcome_embed = discord.Embed(
@@ -250,6 +347,9 @@ class GameCog(commands.Cog):
                 color=0xa6b3c2
             )
             await session.game_channel.send(embed=welcome_embed)
+            
+            # Send DMs and start collecting answers
+            await self.send_role_messages(session)
             
         except Exception as e:
             logger.error(f"Error starting game: {e}")
@@ -311,7 +411,7 @@ class GameCog(commands.Cog):
             return (message.author in session.players and 
                    isinstance(message.channel, discord.DMChannel))
         
-        timeout_time = 300  # 5 minutes to answer
+        timeout_time = 20  # 20 seconds to answer
         start_time = asyncio.get_event_loop().time()
         
         while len(session.answers) < len(session.players):
@@ -366,7 +466,7 @@ class GameCog(commands.Cog):
         reveal_embed.add_field(name="Answers", value=answer_text, inline=False)
         reveal_embed.add_field(
             name="Discussion Phase",
-            value=f"Discuss for {session.discussion_time} seconds, then vote!",
+            value="> *Discuss for 30 seconds, then vote!*",
             inline=False
         )
         
@@ -376,8 +476,8 @@ class GameCog(commands.Cog):
         for player in session.players:
             await session.game_channel.set_permissions(player, send_messages=True)
         
-        # Wait for discussion time
-        await asyncio.sleep(session.discussion_time)
+        # Wait for discussion time (30 seconds)
+        await asyncio.sleep(30)
         
         # Start voting
         await self.start_voting(session)
@@ -385,7 +485,6 @@ class GameCog(commands.Cog):
     async def start_voting(self, session):
         """Start the voting phase"""
         session.state = "voting"
-        session.votes = {}
         
         # Lock channel again
         for player in session.players:
@@ -394,81 +493,26 @@ class GameCog(commands.Cog):
         # Create voting embed
         voting_embed = discord.Embed(
             title="<:noia:1402845372023574649> **Voting Phase**",
-            description="> *Vote for who you think is the Chameleon!*\n> *React with the corresponding number:*",
+            description="> *Vote for who you think is the Chameleon!*\n> *Use the dropdown below to vote:*",
             color=0xa6b3c2
         )
         
         vote_text = ""
-        for i, player in enumerate(session.players, 1):
-            vote_text += f"{i}️⃣ {player.display_name}\n"
+        for player in session.players:
+            vote_text += f"> {player.display_name} (0)\n"
         
         voting_embed.add_field(name="Candidates", value=vote_text, inline=False)
         voting_embed.add_field(
-            name="Time Limit",
-            value=f"{session.voting_time} seconds to vote!",
+            name="Time Limit", 
+            value="> *20 seconds*", 
             inline=False
         )
         
-        vote_message = await session.game_channel.send(embed=voting_embed)
-        
-        # Add number reactions
-        number_emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
-        for i in range(len(session.players)):
-            await vote_message.add_reaction(number_emojis[i])
-        
-        # Collect votes
-        await asyncio.sleep(session.voting_time)
-        
-        # Process results
-        await self.process_voting_results(session, vote_message)
+        # Create and send voting view with dropdown
+        view = VotingView(session, timeout=20)
+        await session.game_channel.send(embed=voting_embed, view=view)
     
-    async def process_voting_results(self, session, vote_message):
-        """Process voting results and determine winner"""
-        # Refresh message to get updated reactions
-        vote_message = await session.game_channel.fetch_message(vote_message.id)
-        
-        vote_counts = {}
-        number_emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
-        
-        for i, player in enumerate(session.players):
-            emoji = number_emojis[i]
-            reaction = discord.utils.get(vote_message.reactions, emoji=emoji)
-            if reaction:
-                # Subtract 1 for bot's reaction
-                vote_counts[player] = reaction.count - 1
-            else:
-                vote_counts[player] = 0
-        
-        # Find player with most votes
-        if vote_counts:
-            voted_out = max(vote_counts, key=vote_counts.get)
-            max_votes = vote_counts[voted_out]
-            
-            # Check for ties
-            tied_players = [p for p, v in vote_counts.items() if v == max_votes]
-            
-            if len(tied_players) > 1:
-                await self.handle_tie(session, tied_players)
-                return
-        else:
-            # No votes, random elimination
-            voted_out = random.choice(session.players)
-        
-        await self.handle_elimination(session, voted_out)
-    
-    async def handle_tie(self, session, tied_players):
-        """Handle voting ties"""
-        tie_embed = discord.Embed(
-            title="<:noia:1402845372023574649> **Voting Tie!**",
-            description=f"> Tied players: {', '.join([p.display_name for p in tied_players])}\n"
-                       "> *Randomly selecting one...*",
-            color=0xa6b3c2
-        )
-        await session.game_channel.send(embed=tie_embed)
-        
-        await asyncio.sleep(3)
-        voted_out = random.choice(tied_players)
-        await self.handle_elimination(session, voted_out)
+
     
     async def handle_elimination(self, session, voted_out):
         """Handle player elimination and game end conditions"""

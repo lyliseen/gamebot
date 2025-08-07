@@ -15,6 +15,11 @@ Preferred communication style: Simple, everyday language.
 - Applied consistent formatting pattern with custom emoji headers and quote-style descriptions across all 15+ embed messages
 - Enhanced visual consistency by standardizing all embed colors to #a6b3c2 hex value for unified branding
 - Improved readability with structured formatting using Discord markdown features like quote blocks and sub-headers
+- Implemented dropdown voting system replacing emoji reactions to prevent multiple votes
+- Updated game timers: 20s answer time, 30s discussion, 20s voting for faster gameplay
+- Fixed message timing so redirect message appears immediately when game starts
+- Enhanced tie handling to continue games instead of random elimination
+- Converted all DM messages to professional embeds with consistent styling
 
 ## Question Database Expansion (August 7, 2025)
 - Added 12 new questions to the game database covering study locations, movie venues, food topics, accessories, drinks, transportation, pets, weekend activities, snacks, social media, school subjects, and animals
