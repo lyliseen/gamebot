@@ -8,6 +8,14 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+## Enhanced UI/UX System (August 7, 2025)
+- Completely redesigned `/help` command with custom Discord embed layout using chameleon and noia emoji branding
+- Updated `/play-chameleon` command with new quote-style description formatting and consistent #a6b3c2 color scheme
+- Redesigned all game embeds throughout the entire flow including join messages, game start notifications, progress updates, voting phases, elimination results, and final game summaries
+- Applied consistent formatting pattern with custom emoji headers and quote-style descriptions across all 15+ embed messages
+- Enhanced visual consistency by standardizing all embed colors to #a6b3c2 hex value for unified branding
+- Improved readability with structured formatting using Discord markdown features like quote blocks and sub-headers
+
 ## Question Database Expansion (August 7, 2025)
 - Added 12 new questions to the game database covering study locations, movie venues, food topics, accessories, drinks, transportation, pets, weekend activities, snacks, social media, school subjects, and animals
 - Implemented `/add-questions` admin command allowing server admins to add custom questions during runtime

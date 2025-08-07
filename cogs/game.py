@@ -90,18 +90,18 @@ class GameCog(commands.Cog):
         self.bot.set_game_session(interaction.guild.id, session)
         
         embed = discord.Embed(
-            title="🦎 Chameleon Game Setup",
-            description=f"**Host:** {interaction.user.mention}\n**Players:** 1/{interaction.guild.member_count or 0}",
-            color=0x00ff00
+            title="゛<:chameleon:1402851053736562770> **Chameleon Game Setup**",
+            description=f"> *Host: {interaction.user.mention}*\n> *Players: 1/20*",
+            color=0xa6b3c2
         )
         embed.add_field(
-            name="How to Join",
-            value="Use `/join` to join the game!\nMinimum 3 players needed to start.",
+            name="゛<:noia:1402845374003155046> **How to Join**",
+            value="> *Use /join to join the game!*\n> *Minimum 3 players needed to start.*",
             inline=False
         )
         embed.add_field(
-            name="How to Start",
-            value="Host can use `/start-chameleon` when ready.",
+            name="\u200b",
+            value="-# **Host can use /start-chameleon when ready.**",
             inline=False
         )
         
@@ -132,10 +132,10 @@ class GameCog(commands.Cog):
         
         if session.add_player(interaction.user):
             embed = discord.Embed(
-                title="✅ Joined Game!",
-                description=f"**Players ({len(session.players)}):**\n" + 
-                           "\n".join([f"• {player.mention}" for player in session.players]),
-                color=0x00ff00
+                title="<:noia:1402845367493595147> **Joined Game!**",
+                description=f"> **Players ({len(session.players)}):**\n" + 
+                           "\n".join([f"> • {player.mention}" for player in session.players]),
+                color=0xa6b3c2
             )
             
             if len(session.players) >= 3:
@@ -230,10 +230,10 @@ class GameCog(commands.Cog):
             
             # Notify in original channel
             embed = discord.Embed(
-                title="🎮 Game Started!",
-                description=f"Game channel created: {session.game_channel.mention}\n"
-                           f"Check your DMs for your role and question!",
-                color=0x00ff00
+                title="<:noia:1402845374003155046> **Game Started!**",
+                description=f"> Game channel created: {session.game_channel.mention}\n"
+                           f"> Check your DMs for your role and question!",
+                color=0xa6b3c2
             )
             embed.add_field(
                 name="Players",
@@ -245,9 +245,9 @@ class GameCog(commands.Cog):
             
             # Welcome message in game channel
             welcome_embed = discord.Embed(
-                title="🦎 Welcome to The Chameleon!",
-                description="Everyone has been sent their roles via DM. Please check your messages!",
-                color=0x00ff00
+                title="<:chameleon:1402851053736562770> **Welcome to The Chameleon!**",
+                description="> *Everyone has been sent their roles via DM. Please check your messages!*",
+                color=0xa6b3c2
             )
             await session.game_channel.send(embed=welcome_embed)
             
@@ -309,9 +309,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
                     
                     # Update progress in game channel
                     progress_embed = discord.Embed(
-                        title="📝 Answer Collection Progress",
-                        description=f"Answers received: {len(session.answers)}/{len(session.players)}",
-                        color=0xffff00
+                        title="<:noia:1402845374003155046> **Answer Collection Progress**",
+                        description=f"> Answers received: {len(session.answers)}/{len(session.players)}",
+                        color=0xa6b3c2
                     )
                     await session.game_channel.send(embed=progress_embed)
                 
@@ -335,9 +335,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
         
         # Show question and answers
         reveal_embed = discord.Embed(
-            title="📊 Question & Answers Revealed",
-            description=f"**Question:** {session.question}",
-            color=0xff0000
+            title="<:noia:1402845365933182976> **Question & Answers Revealed**",
+            description=f"> **Question:** {session.question}",
+            color=0xa6b3c2
         )
         
         answer_text = ""
@@ -374,9 +374,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
         
         # Create voting embed
         voting_embed = discord.Embed(
-            title="🗳️ Voting Phase",
-            description="Vote for who you think is the Chameleon!\nReact with the corresponding number:",
-            color=0x0000ff
+            title="<:noia:1402845372023574649> **Voting Phase**",
+            description="> *Vote for who you think is the Chameleon!*\n> *React with the corresponding number:*",
+            color=0xa6b3c2
         )
         
         vote_text = ""
@@ -440,10 +440,10 @@ Everyone else will receive the same question. You will not — but you'll get a 
     async def handle_tie(self, session, tied_players):
         """Handle voting ties"""
         tie_embed = discord.Embed(
-            title="🤝 Voting Tie!",
-            description=f"Tied players: {', '.join([p.display_name for p in tied_players])}\n"
-                       "Randomly selecting one...",
-            color=0xffff00
+            title="<:noia:1402845372023574649> **Voting Tie!**",
+            description=f"> Tied players: {', '.join([p.display_name for p in tied_players])}\n"
+                       "> *Randomly selecting one...*",
+            color=0xa6b3c2
         )
         await session.game_channel.send(embed=tie_embed)
         
@@ -454,9 +454,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
     async def handle_elimination(self, session, voted_out):
         """Handle player elimination and game end conditions"""
         elimination_embed = discord.Embed(
-            title="🎯 Voting Results",
-            description=f"**{voted_out.display_name}** was voted out!",
-            color=0xff0000
+            title="<:noia:1402845372023574649> **Voting Results**",
+            description=f"> **{voted_out.display_name}** was voted out!",
+            color=0xa6b3c2
         )
         
         if voted_out == session.chameleon:
@@ -480,9 +480,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
         """Handle Chameleon's final guess attempt"""
         try:
             guess_embed = discord.Embed(
-                title="🦎 Chameleon's Final Chance",
-                description=f"{session.chameleon.mention}, you have 60 seconds to guess the original question!",
-                color=0xff8000
+                title="<:chameleon:1402851053736562770> **Chameleon's Final Chance**",
+                description=f"> {session.chameleon.mention}, you have 60 seconds to guess the original question!",
+                color=0xa6b3c2
             )
             await session.game_channel.send(embed=guess_embed)
             
@@ -501,20 +501,20 @@ Everyone else will receive the same question. You will not — but you'll get a 
                 # Simple similarity check (could be improved)
                 if guess in correct_answer or correct_answer in guess:
                     result_embed = discord.Embed(
-                        title="🎉 Chameleon Wins!",
-                        description=f"**Correct guess:** {guess_message.content}\n"
-                                   f"**Original question:** {session.question}",
-                        color=0x00ff00
+                        title="<:noia:1402845375206916196> **Chameleon Wins!**",
+                        description=f"> **Correct guess:** {guess_message.content}\n"
+                                   f"> **Original question:** {session.question}",
+                        color=0xa6b3c2
                     )
                     await session.game_channel.send(embed=result_embed)
                     await self.end_game(session, session.chameleon, "chameleon")
                 else:
                     result_embed = discord.Embed(
-                        title="❌ Wrong Guess!",
-                        description=f"**Guess:** {guess_message.content}\n"
-                                   f"**Correct question:** {session.question}\n"
-                                   "Innocents win!",
-                        color=0x00ff00
+                        title="<:noia:1402845367493595147> **Wrong Guess!**",
+                        description=f"> **Guess:** {guess_message.content}\n"
+                                   f"> **Correct question:** {session.question}\n"
+                                   "> *Innocents win!*",
+                        color=0xa6b3c2
                     )
                     await session.game_channel.send(embed=result_embed)
                     
@@ -527,9 +527,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
                         
             except asyncio.TimeoutError:
                 timeout_embed = discord.Embed(
-                    title="⏰ Time's Up!",
-                    description="Chameleon didn't guess in time. Innocents win!",
-                    color=0x00ff00
+                    title="<:noia:1402845367493595147> **Time's Up!**",
+                    description="> *Chameleon didn't guess in time. Innocents win!*",
+                    color=0xa6b3c2
                 )
                 await session.game_channel.send(embed=timeout_embed)
                 await self.end_game(session, None, "innocent")
@@ -541,9 +541,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
     async def continue_game(self, session, remaining_players):
         """Continue the game with remaining players"""
         continue_embed = discord.Embed(
-            title="🔄 Game Continues!",
-            description=f"Enough players remain. Starting new round with {len(remaining_players)} players!",
-            color=0x00ff00
+            title="<:noia:1402845374003155046> **Game Continues!**",
+            description=f"> *Enough players remain. Starting new round with {len(remaining_players)} players!*",
+            color=0xa6b3c2
         )
         await session.game_channel.send(embed=continue_embed)
         
@@ -576,9 +576,9 @@ Everyone else will receive the same question. You will not — but you'll get a 
             
             # Final game summary
             final_embed = discord.Embed(
-                title="🏁 Game Over!",
-                description=f"**The Chameleon was:** {session.chameleon.mention}",
-                color=0x9932cc
+                title="<:noia:1402845375206916196> **Game Over!**",
+                description=f"> **The Chameleon was:** {session.chameleon.mention}",
+                color=0xa6b3c2
             )
             
             if winning_team == "chameleon":

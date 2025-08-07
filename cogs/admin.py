@@ -246,43 +246,43 @@ class AdminCog(commands.Cog):
     @app_commands.command(name="help", description="Learn how to play The Chameleon game")
     async def help_command(self, interaction: discord.Interaction):
         """Show game instructions"""
-        help_text = """<:xx_blank:1308798611726794793>
+        help_description = """<:xx_blank:1308798611726794793>
                       <:chameleon:1402851053736562770> ‎‎ ‎ ‎ ‎ ‎ **chameleon**
 -# <:xx_blank:1308798611726794793>                                       *how to play :*
 
-<:xx_blank:1308798611726794793> ‎ ‎ ‎       ‎ ₊‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ The Chameleon is a social deduction game where one player is secretly the "Chameleon" trying to blend in with the innocent players!
+‎ <:xx_blank:1308798611726794793>₊‎ ‎ ‎ ‎ ‎ ‎ ‎ ‎ *The Chameleon is a social deduction game where one player is secretly the "Chameleon" trying to blend in with the innocent players!*
 
-**🎮 Game Setup:**
+**<:noia:1402845374003155046> Game Setup:**
 • Use `/play-chameleon` to start a new game
 • Other players use `/join` to participate (minimum 3 players)
 • Host uses `/start-chameleon` when everyone's ready
 
-**🦎 How It Works:**
+**<:noia:1402845370723205283> How It Works:**
 • Everyone gets a role via private message
 • **Innocent players** receive the same question
 • **The Chameleon** only gets a hint about the topic
 • Everyone submits their answer privately
 
-**💬 Discussion Phase:**
+**<:noia:1402845365933182976> Discussion Phase:**
 • All answers are revealed publicly
 • Players discuss and try to spot the Chameleon
 • The Chameleon tries to blend in without knowing the exact question!
 
-**🗳️ Voting:**
+**<:noia:1402845372023574649> Voting:**
 • Vote for who you think is the Chameleon
 • If the Chameleon is caught, they get one final guess at the question
 • If they guess correctly, the Chameleon wins!
 • If not, the innocent players win!
 
-**⚙️ Admin Commands:**
-• `/categoryset` - Set where game channels are created
-• `/admin-roles` - Manage who can use admin commands
-• `/add-questions` - Add custom questions to the game
-
-Good luck, and watch out for the Chameleon! 🦎
+-# *more commands in `/botinfo`*
+***Good luck, and watch out for the Chameleon!*** <:noia:1402845375206916196> 
 <:xx_blank:1308798611726794793>"""
 
-        await interaction.response.send_message(help_text)
+        embed = discord.Embed(
+            description=help_description,
+            color=0xa6b3c2
+        )
+        await interaction.response.send_message(embed=embed)
     
     @app_commands.command(name="add-questions", description="Add a new question to the game")
     @app_commands.describe(
